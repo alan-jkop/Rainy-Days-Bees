@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Rainy Day Bees — Hive Host Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg-app:#F6F5F2;--bg-surface:#FFF;--bg-surface-hover:#FAFAF8;--bg-sidebar:#0E0E10;--bg-sidebar-hover:#1A1A1E;--bg-sidebar-active:#242428;--bg-input:#F0EFEC;--border:#E5E4E1;--border-light:#EEEDEB;--border-sidebar:#2A2A2E;--text-primary:#111110;--text-secondary:#64635E;--text-tertiary:#9C9B97;--text-inverse:#F6F5F2;--text-sidebar:#A1A0A0;--text-sidebar-active:#FFF;--accent:#C17A15;--accent-subtle:#F5EBD9;--accent-text:#9A6200;--green:#2D7A3A;--green-subtle:#E4F3E7;--green-text:#1A5C25;--red:#C13535;--red-subtle:#FCE8E8;--red-text:#9A1E1E;--yellow:#B8860B;--yellow-subtle:#FDF5E3;--blue:#2563EB;--blue-subtle:#EFF6FF;--radius-xs:4px;--radius-sm:6px;--radius-md:8px;--radius-lg:12px;--shadow-xs:0 1px 2px rgba(0,0,0,.04);--shadow-sm:0 1px 3px rgba(0,0,0,.06);--shadow-md:0 4px 12px rgba(0,0,0,.06);--shadow-lg:0 8px 24px rgba(0,0,0,.08);--font:'Outfit',-apple-system,sans-serif;--mono:'JetBrains Mono',monospace;--sidebar-w:240px;--header-h:56px;--ease:cubic-bezier(.4,0,.2,1)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);font-size:14px;color:var(--text-primary);background:var(--bg-app);line-height:1.55;overflow:hidden;height:100vh;-webkit-font-smoothing:antialiased}
+button{font-family:var(--font);cursor:pointer;border:none;background:none}
+a{color:inherit;text-decoration:none}
+input,textarea,select{font-family:var(--font);outline:none}
+
+/* AUTH */
+.auth-overlay{position:fixed;inset:0;z-index:100;background:var(--bg-app);display:flex;align-items:center;justify-content:center;transition:opacity .4s var(--ease),visibility .4s}
+.auth-overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.auth-box{width:380px;max-width:90vw;animation:authIn .5s var(--ease)}
+@keyframes authIn{from{opacity:0;transform:translateY(12px)}}
+.auth-brand{display:flex;align-items:center;gap:10px;margin-bottom:36px}
+.auth-brand-icon{width:32px;height:32px;background:var(--accent);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center}
+.auth-brand-icon svg{width:18px;height:18px;fill:#fff}
+.auth-brand-name{font-size:15px;font-weight:600;letter-spacing:-.2px}
+.auth-title{font-size:24px;font-weight:600;letter-spacing:-.5px;margin-bottom:6px}
+.auth-sub{font-size:14px;color:var(--text-secondary);margin-bottom:28px}
+.auth-field{margin-bottom:16px}
+.auth-label{display:block;font-size:12px;font-weight:500;color:var(--text-secondary);margin-bottom:6px;letter-spacing:.2px}
+.auth-input{width:100%;height:42px;padding:0 14px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);font-size:14px;color:var(--text-primary);transition:border-color .2s,box-shadow .2s}
+.auth-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-subtle)}
+.auth-input::placeholder{color:var(--text-tertiary)}
+.auth-submit{width:100%;height:42px;background:var(--text-primary);color:var(--text-inverse);border-radius:var(--radius-md);font-size:14px;font-weight:500;transition:background .2s,transform .1s}
+.auth-submit:hover{background:#2A2A28}
+.auth-submit:active{transform:scale(.99)}
+.auth-error{margin-top:12px;padding:10px 12px;background:var(--red-subtle);border-radius:var(--radius-sm);font-size:13px;color:var(--red-text);display:none}
+.auth-error.show{display:block}
+.auth-footer{margin-top:28px;padding-top:20px;border-top:1px solid var(--border);font-size:13px;color:var(--text-tertiary)}
+.auth-footer a{color:var(--accent-text);font-weight:500}
+.auth-footer a:hover{text-decoration:underline}
+
+/* APP */
+.app{display:flex;height:100vh}
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--bg-sidebar);display:flex;flex-direction:column;border-right:1px solid var(--border-sidebar);z-index:10}
+.sidebar-brand{height:var(--header-h);display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--border-sidebar)}
+.sidebar-brand-icon{width:28px;height:28px;background:var(--accent);border-radius:var(--radius-xs);display:flex;align-items:center;justify-content:center}
+.sidebar-brand-icon svg{width:15px;height:15px;fill:#fff}
+.sidebar-brand-text{font-size:13px;font-weight:600;color:var(--text-sidebar-active);letter-spacing:-.2px}
+.sidebar-client{padding:16px 20px 12px;border-bottom:1px solid var(--border-sidebar)}
+.sidebar-client-label{font-size:10px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.sidebar-client-name{font-size:15px;font-weight:600;color:var(--text-sidebar-active);letter-spacing:-.2px}
+.sidebar-client-meta{font-size:11px;color:var(--text-tertiary);margin-top:2px}
+.sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto}
+.sidebar-section-label{font-size:10px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.8px;padding:12px 10px 6px}
+.sidebar-link{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-sm);font-size:13px;font-weight:400;color:var(--text-sidebar);transition:all .15s var(--ease);width:100%;text-align:left}
+.sidebar-link:hover{background:var(--bg-sidebar-hover);color:#D0D0D0}
+.sidebar-link.active{background:var(--bg-sidebar-active);color:var(--text-sidebar-active);font-weight:500}
+.sidebar-link .material-symbols-outlined{font-size:18px;opacity:.7}
+.sidebar-link.active .material-symbols-outlined{opacity:1}
+.sidebar-link .badge{margin-left:auto;min-width:18px;height:18px;padding:0 5px;background:var(--accent);border-radius:9px;font-size:10px;font-weight:600;color:#fff;display:flex;align-items:center;justify-content:center}
+.sidebar-footer{padding:12px 20px 16px;border-top:1px solid var(--border-sidebar)}
+.sidebar-contact{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg-sidebar-hover);border-radius:var(--radius-md);transition:background .15s}
+.sidebar-contact:hover{background:var(--bg-sidebar-active)}
+.sidebar-contact-icon{width:32px;height:32px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sidebar-contact-icon .material-symbols-outlined{font-size:16px;color:#fff}
+.sidebar-contact-text{font-size:11px;color:var(--text-sidebar);line-height:1.4}
+.sidebar-contact-text strong{display:block;color:var(--text-sidebar-active);font-weight:500;font-size:12px}
+
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.main-header{height:var(--header-h);min-height:var(--header-h);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:var(--bg-surface);border-bottom:1px solid var(--border);z-index:5}
+.main-header-title{font-size:16px;font-weight:600;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+.main-header-actions{display:flex;align-items:center;gap:8px}
+.header-btn{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;color:var(--text-secondary);border:1px solid var(--border);background:var(--bg-surface);transition:all .15s}
+.header-btn:hover{background:var(--bg-surface-hover);border-color:#D0CFCC}
+.header-btn .material-symbols-outlined{font-size:15px}
+.main-content{flex:1;overflow-y:auto;padding:24px 28px;scroll-behavior:smooth}
+.page{display:none;animation:pageIn .3s var(--ease)}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}}
+
+/* OVERVIEW */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;transition:box-shadow .2s;cursor:default;position:relative;overflow:hidden}
+.stat-card:hover{box-shadow:var(--shadow-sm)}
+.stat-label{font-size:11px;font-weight:500;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.stat-label .material-symbols-outlined{font-size:14px}
+.stat-value{font-size:28px;font-weight:600;color:var(--text-primary);letter-spacing:-1px;font-family:var(--mono);line-height:1.1}
+.stat-sub{font-size:11px;color:var(--text-tertiary);margin-top:4px}
+.stat-trend{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:600;padding:2px 6px;border-radius:4px;margin-top:6px}
+.stat-trend.up{background:var(--green-subtle);color:var(--green-text)}
+.stat-trend.down{background:var(--red-subtle);color:var(--red-text)}
+.stat-trend .material-symbols-outlined{font-size:13px}
+.stat-sparkline{position:absolute;bottom:0;right:0;width:80px;height:40px;opacity:.5}
+.health-section{display:grid;grid-template-columns:300px 1fr;gap:16px;margin-bottom:20px}
+.health-score-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.health-ring-container{position:relative;width:140px;height:140px;margin-bottom:16px}
+.health-ring{transform:rotate(-90deg)}
+.health-ring-bg{fill:none;stroke:var(--border-light);stroke-width:8}
+.health-ring-fill{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1.5s var(--ease)}
+.health-score-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.health-score-number{font-family:var(--mono);font-size:36px;font-weight:700;line-height:1;letter-spacing:-2px}
+.health-score-label{font-size:11px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.health-status{font-size:14px;font-weight:600;margin-bottom:4px}
+.health-status-desc{font-size:12px;color:var(--text-secondary);line-height:1.5;max-width:220px}
+.insights-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.insights-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px;border-bottom:1px solid var(--border-light)}
+.insights-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.insights-title .material-symbols-outlined{font-size:16px;color:var(--accent)}
+.insights-body{padding:4px 0}
+.insight-row{display:flex;align-items:flex-start;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border-light);transition:background .1s}
+.insight-row:last-child{border-bottom:none}
+.insight-row:hover{background:var(--bg-surface-hover)}
+.insight-icon{width:32px;height:32px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.insight-icon.positive{background:var(--green-subtle);color:var(--green)}
+.insight-icon.warning{background:var(--yellow-subtle);color:var(--yellow)}
+.insight-icon.info{background:var(--blue-subtle);color:var(--blue)}
+.insight-icon.negative{background:var(--red-subtle);color:var(--red)}
+.insight-icon .material-symbols-outlined{font-size:16px}
+.insight-content{flex:1}
+.insight-text{font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:2px;line-height:1.45}
+.insight-detail{font-size:11.5px;color:var(--text-tertiary);line-height:1.5}
+.hive-compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.hive-detail-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;transition:box-shadow .2s;cursor:pointer}
+.hive-detail-card:hover{box-shadow:var(--shadow-sm)}
+.hive-detail-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 10px}
+.hive-detail-name{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.hive-status-dot{width:8px;height:8px;border-radius:50%}
+.hive-status-dot.online{background:var(--green);box-shadow:0 0 0 3px var(--green-subtle)}
+.hive-status-dot.warning{background:var(--yellow);box-shadow:0 0 0 3px var(--yellow-subtle)}
+.hive-detail-id{font-size:11px;color:var(--text-tertiary);font-family:var(--mono)}
+.hive-detail-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border-light)}
+.hive-detail-stat{background:var(--bg-surface);padding:12px 16px;text-align:center}
+.hive-detail-stat-val{font-family:var(--mono);font-size:18px;font-weight:600;letter-spacing:-.5px}
+.hive-detail-stat-val.amber{color:var(--accent)}
+.hive-detail-stat-val.green{color:var(--green)}
+.hive-detail-stat-val.blue{color:var(--blue)}
+.hive-detail-stat-lbl{font-size:10px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.3px;margin-top:2px}
+.hive-detail-chart{padding:8px 12px 4px;height:80px}
+.hive-detail-footer{padding:10px 20px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border-light)}
+.hive-detail-footer-text{font-size:11px;color:var(--text-tertiary);font-family:var(--mono);display:flex;align-items:center;gap:4px}
+.hive-detail-footer-text .material-symbols-outlined{font-size:13px}
+.hive-detail-footer-link{font-size:11px;font-weight:600;color:var(--accent-text);display:flex;align-items:center;gap:3px}
+.hive-detail-footer-link:hover{text-decoration:underline}
+.hive-detail-footer-link .material-symbols-outlined{font-size:13px}
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.overview-section{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.overview-section-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px;border-bottom:1px solid var(--border-light)}
+.overview-section-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.overview-section-action{font-size:12px;font-weight:500;color:var(--text-tertiary);display:flex;align-items:center;gap:3px;transition:color .15s}
+.overview-section-action:hover{color:var(--accent-text)}
+.overview-section-action .material-symbols-outlined{font-size:14px}
+.overview-section-body{padding:4px 0}
+.recent-item{display:flex;align-items:flex-start;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border-light);transition:background .1s;cursor:pointer}
+.recent-item:last-child{border-bottom:none}
+.recent-item:hover{background:var(--bg-surface-hover)}
+.recent-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent-subtle);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:600;color:var(--accent-text)}
+.recent-content{flex:1;min-width:0}
+.recent-title{font-size:13px;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-desc{font-size:12px;color:var(--text-tertiary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
+.recent-time{font-size:11px;color:var(--text-tertiary);flex-shrink:0;font-family:var(--mono)}
+.season-strip{display:flex;align-items:center;gap:12px;padding:12px 20px}
+
+/* MONITOR */
+.monitor-tabs{display:flex;gap:2px;background:var(--bg-input);border-radius:var(--radius-md);padding:3px;width:fit-content;margin-bottom:20px}
+.monitor-tab{padding:7px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;color:var(--text-secondary);transition:all .15s}
+.monitor-tab.active{background:var(--bg-surface);color:var(--text-primary);box-shadow:var(--shadow-xs)}
+.monitor-tab:hover:not(.active){color:var(--text-primary)}
+.monitor-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.monitor-stat{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px}
+.monitor-stat-label{font-size:10px;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.monitor-stat-value{font-size:24px;font-weight:600;font-family:var(--mono);letter-spacing:-.5px}
+.monitor-stat-value.amber{color:var(--accent)}
+.monitor-stat-value.green{color:var(--green)}
+.monitor-stat-value.blue{color:var(--blue)}
+.chart-section{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:16px}
+.chart-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border-light)}
+.chart-title{font-size:13px;font-weight:600}
+.chart-range{display:flex;gap:2px;background:var(--bg-input);border-radius:var(--radius-sm);padding:2px}
+.chart-range-btn{padding:4px 10px;border-radius:4px;font-size:11px;font-weight:500;color:var(--text-tertiary);transition:all .15s}
+.chart-range-btn.active{background:var(--bg-surface);color:var(--text-primary);box-shadow:var(--shadow-xs)}
+.chart-body{padding:16px 20px;height:260px;position:relative}
+.chart-body.small{height:100px}
+.chart-footer{padding:10px 20px;border-top:1px solid var(--border-light);font-size:11px;color:var(--text-tertiary);font-family:var(--mono);display:flex;align-items:center;gap:6px}
+.chart-footer .material-symbols-outlined{font-size:13px}
+
+/* HIVE HEALTH PANELS */
+.hive-health-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.hive-health-panel{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.hhp-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border-light)}
+.hhp-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.hhp-badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px}
+.hhp-badge.good{background:var(--green-subtle);color:var(--green-text)}
+.hhp-badge.caution{background:var(--yellow-subtle);color:var(--yellow)}
+.hhp-ring-row{display:flex;align-items:center;gap:20px;padding:20px}
+.hhp-ring{position:relative;width:90px;height:90px;flex-shrink:0}
+.hhp-ring svg{transform:rotate(-90deg)}
+.hhp-ring .rbg{fill:none;stroke:var(--border-light);stroke-width:6}
+.hhp-ring .rfill{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1.2s var(--ease)}
+.hhp-ring .rtext{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hhp-ring .rnum{font-family:var(--mono);font-size:22px;font-weight:700;line-height:1}
+.hhp-ring .rlbl{font-size:9px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.3px}
+.hhp-metrics{flex:1}
+.hhp-mrow{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border-light)}
+.hhp-mrow:last-child{border-bottom:none}
+.hhp-mlbl{font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:5px}
+.hhp-mlbl .material-symbols-outlined{font-size:14px}
+.hhp-mval{font-size:12px;font-weight:600;font-family:var(--mono)}
+.hhp-mval.g{color:var(--green)}.hhp-mval.y{color:var(--yellow)}.hhp-mval.r{color:var(--red)}
+.hhp-insights{}
+.hhp-ins{display:flex;align-items:flex-start;gap:10px;padding:12px 20px;border-bottom:1px solid var(--border-light)}
+.hhp-ins:last-child{border-bottom:none}
+.hhp-ins-icon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.hhp-ins-icon.pos{background:var(--green-subtle);color:var(--green)}
+.hhp-ins-icon.warn{background:var(--yellow-subtle);color:var(--yellow)}
+.hhp-ins-icon.neg{background:var(--red-subtle);color:var(--red)}
+.hhp-ins-icon.info{background:var(--blue-subtle);color:var(--blue)}
+.hhp-ins-icon .material-symbols-outlined{font-size:14px}
+.hhp-ins-text{font-size:12px;color:var(--text-secondary);line-height:1.5}
+.hhp-ins-text strong{color:var(--text-primary);font-weight:600}
+
+/* INSPECTIONS */
+.feed-filters{display:flex;align-items:center;gap:8px;margin-bottom:20px;max-width:680px;margin-left:auto;margin-right:auto}
+.feed-filter{height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--border);font-size:12px;font-weight:500;color:var(--text-secondary);background:var(--bg-surface);display:flex;align-items:center;gap:4px;transition:all .15s}
+.feed-filter:hover{border-color:#D0CFCC}
+.feed-filter.active{background:var(--text-primary);color:var(--text-inverse);border-color:var(--text-primary)}
+.feed-filter .material-symbols-outlined{font-size:14px}
+.feed{max-width:680px;margin:0 auto}
+.feed-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:16px;transition:box-shadow .2s;overflow:hidden}
+.feed-card:hover{box-shadow:var(--shadow-sm)}
+.feed-card-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
+.feed-user{display:flex;align-items:center;gap:10px}
+.feed-avatar{width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--bg-input);display:flex;align-items:center;justify-content:center}
+.feed-avatar-fallback{font-size:13px;font-weight:600;color:var(--text-secondary)}
+.feed-user-name{font-size:13px;font-weight:600}
+.feed-user-role{font-size:11px;color:var(--text-tertiary)}
+.feed-date{font-size:12px;color:var(--text-tertiary);font-family:var(--mono)}
+.feed-badges{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 10px}
+.feed-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.feed-badge.healthy{background:var(--green-subtle);color:var(--green-text)}
+.feed-badge.attention{background:var(--yellow-subtle);color:var(--yellow)}
+.feed-badge.critical{background:var(--red-subtle);color:var(--red-text)}
+.feed-badge .material-symbols-outlined{font-size:13px}
+.feed-image{width:100%;aspect-ratio:16/9;background:var(--bg-input);overflow:hidden;cursor:pointer;position:relative}
+.feed-image img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.feed-image:hover img{transform:scale(1.02)}
+.feed-gallery{display:grid;gap:2px;overflow:hidden}
+.feed-gallery.g2{grid-template-columns:1fr 1fr}
+.feed-gallery.g3{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.feed-gallery.g3 .fg-img:first-child{grid-row:1/-1}
+.fg-img{width:100%;height:100%;min-height:180px;background:var(--bg-input);overflow:hidden;cursor:pointer}
+.fg-img img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.fg-img:hover img{transform:scale(1.03)}
+.feed-body{padding:14px 18px 16px}
+.feed-text{font-size:13.5px;line-height:1.65;color:var(--text-primary)}
+.feed-text .label{display:inline-block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--accent-text);background:var(--accent-subtle);padding:2px 6px;border-radius:3px;margin-right:6px}
+
+/* RESOURCES */
+.resource-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.resource-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;transition:box-shadow .2s;cursor:pointer}
+.resource-card:hover{box-shadow:var(--shadow-sm)}
+.rc-icon{width:36px;height:36px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.rc-icon.amber{background:var(--accent-subtle);color:var(--accent-text)}
+.rc-icon.green{background:var(--green-subtle);color:var(--green-text)}
+.rc-icon .material-symbols-outlined{font-size:18px}
+.rc-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.rc-desc{font-size:12px;color:var(--text-tertiary);line-height:1.5}
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.team-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;text-align:center}
+.team-avatar{width:56px;height:56px;border-radius:50%;background:var(--bg-input);margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
+.team-avatar-fallback{font-size:18px;font-weight:600;color:var(--text-tertiary)}
+.team-name{font-size:14px;font-weight:600;margin-bottom:2px}
+.team-role{font-size:12px;color:var(--text-tertiary)}
+.rlist{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.rlist-header{padding:16px 20px 12px;border-bottom:1px solid var(--border-light);font-size:13px;font-weight:600}
+.rlist-item{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--border-light);transition:background .1s}
+.rlist-item:last-child{border-bottom:none}
+.rlist-item:hover{background:var(--bg-surface-hover)}
+.rlist-icon{width:32px;height:32px;border-radius:var(--radius-sm);background:var(--bg-input);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rlist-icon .material-symbols-outlined{font-size:16px;color:var(--text-secondary)}
+.rlist-text{flex:1}
+.rlist-title{font-size:13px;font-weight:500}
+.rlist-meta{font-size:11px;color:var(--text-tertiary)}
+.rlist-action{font-size:12px;font-weight:500;color:var(--accent-text);flex-shrink:0}
+.rlist-action:hover{text-decoration:underline}
+.faq-section{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-top:16px}
+.faq-header{padding:16px 20px 12px;border-bottom:1px solid var(--border-light);font-size:13px;font-weight:600}
+.faq-item{border-bottom:1px solid var(--border-light)}
+.faq-item:last-child{border-bottom:none}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;cursor:pointer;font-size:13px;font-weight:500;gap:16px;transition:background .1s}
+.faq-q:hover{background:var(--bg-surface-hover)}
+.faq-q .material-symbols-outlined{font-size:18px;color:var(--text-tertiary);transition:transform .2s;flex-shrink:0}
+.faq-item.open .faq-q .material-symbols-outlined{transform:rotate(180deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .25s var(--ease)}
+.faq-a-inner{padding:0 20px 16px;font-size:13px;color:var(--text-secondary);line-height:1.7}
+.faq-item.open .faq-a{max-height:200px}
+
+/* LIGHTBOX */
+.lightbox{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.lightbox.open{display:flex}
+.lb-close{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;z-index:2;transition:background .15s}
+.lb-close:hover{background:rgba(255,255,255,.2)}
+.lb-close .material-symbols-outlined{color:#fff;font-size:22px}
+.lightbox img{max-width:90vw;max-height:85vh;border-radius:var(--radius-md);object-fit:contain}
+.lb-caption{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.6);font-size:12px;font-family:var(--mono)}
+
+/* ERROR STATES */
+.error-state{display:none;align-items:center;justify-content:center;height:100vh;background:var(--bg-app);text-align:center;padding:40px;position:fixed;inset:0;z-index:40}
+.error-state.visible{display:flex}
+.es-icon{width:48px;height:48px;border-radius:50%;background:var(--accent-subtle);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.es-icon .material-symbols-outlined{font-size:24px;color:var(--accent)}
+.error-state h1{font-size:20px;font-weight:600;margin-bottom:6px}
+.error-state p{font-size:13px;color:var(--text-secondary);max-width:320px;margin:0 auto 20px;line-height:1.6}
+.es-btn{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 16px;background:var(--text-primary);color:var(--text-inverse);border-radius:var(--radius-sm);font-size:13px;font-weight:500}
+
+/* DEMO NAV */
+.demo-nav{position:fixed;bottom:16px;right:16px;z-index:60;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.demo-toggle{width:40px;height:40px;background:var(--bg-sidebar);color:#fff;border-radius:50%;box-shadow:var(--shadow-lg);display:flex;align-items:center;justify-content:center}
+.demo-toggle .material-symbols-outlined{font-size:20px}
+.demo-menu{display:none;background:var(--bg-sidebar);border-radius:var(--radius-md);padding:4px;box-shadow:var(--shadow-lg)}
+.demo-menu.open{display:block}
+.demo-menu button{display:block;width:100%;padding:7px 14px;font-size:12px;color:var(--text-sidebar);border-radius:4px;text-align:left;white-space:nowrap;transition:all .1s}
+.demo-menu button:hover{background:var(--bg-sidebar-hover);color:#fff}
+
+/* TOOLTIP */
+.tooltip{position:relative}
+.tooltip::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--text-primary);color:var(--text-inverse);font-size:11px;padding:4px 8px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:10}
+.tooltip:hover::after{opacity:1}
+
+@media(max-width:1024px){.stats-grid,.monitor-stats{grid-template-columns:repeat(2,1fr)}.overview-grid,.hive-compare-grid,.resource-grid,.hive-health-grid{grid-template-columns:1fr}.health-section{grid-template-columns:1fr}.team-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.sidebar{display:none}.main-content{padding:16px}}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-box">
+    <div class="auth-brand"><div class="auth-brand-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.18L20 8.5v7l-8 4-8-4v-7l8-4.32z"/></svg></div><div class="auth-brand-name">Rainy Day Bees</div></div>
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-sub">Enter your password to access the Dufault hive dashboard.</div>
+    <div>
+      <div class="auth-field"><label class="auth-label">Password</label><input class="auth-input" type="password" id="authPw" placeholder="Enter dashboard password" autofocus onkeydown="if(event.key==='Enter')authSubmit()"></div>
+      <button class="auth-submit" type="button" onclick="authSubmit()">Continue</button>
+    </div>
+    <div class="auth-error" id="authErr">Incorrect password. Please try again.</div>
+    <div class="auth-footer">Need your password? Contact <a href="tel:2065198505">Peter — 206.519.8505</a></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="appShell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="sidebar-brand-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.18L20 8.5v7l-8 4-8-4v-7l8-4.32z"/></svg></div><div class="sidebar-brand-text">Rainy Day Bees</div></div>
+    <div class="sidebar-client"><div class="sidebar-client-label">Dashboard</div><div class="sidebar-client-name">Dufault</div><div class="sidebar-client-meta">Residential · Seattle, WA</div></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Menu</div>
+      <button class="sidebar-link active" onclick="navigate('overview',this)"><span class="material-symbols-outlined">dashboard</span> Overview</button>
+      <button class="sidebar-link" onclick="navigate('monitor',this)"><span class="material-symbols-outlined">monitoring</span> Hive Monitor</button>
+      <button class="sidebar-link" onclick="navigate('inspections',this)"><span class="material-symbols-outlined">assignment</span> Inspections <span class="badge">5</span></button>
+      <button class="sidebar-link" onclick="navigate('resources',this)"><span class="material-symbols-outlined">folder_open</span> Resources</button>
+    </nav>
+    <div class="sidebar-footer"><a class="sidebar-contact" href="tel:2065198505"><div class="sidebar-contact-icon"><span class="material-symbols-outlined">call</span></div><div class="sidebar-contact-text"><strong>Bee Emergency?</strong>Call Peter — 206.519.8505</div></a></div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="main-header">
+      <div class="main-header-title" id="pageTitle"><span class="material-symbols-outlined" style="font-size:20px;color:var(--text-tertiary)">dashboard</span> Overview</div>
+      <div class="main-header-actions">
+        <button class="header-btn tooltip" data-tip="Last synced 6h ago"><span class="material-symbols-outlined">sync</span> Synced</button>
+        <button class="header-btn" onclick="showAuthGate()"><span class="material-symbols-outlined">logout</span> Log out</button>
+      </div>
+    </header>
+    <div class="main-content" id="mainContent">
+
+      <!-- ======== OVERVIEW ======== -->
+      <div class="page active" id="page-overview">
+        <div class="stats-grid">
+          <div class="stat-card tooltip" data-tip="Across both hive locations"><div class="stat-label"><span class="material-symbols-outlined">hive</span> Active Hives</div><div class="stat-value" data-count="2">0</div><div class="stat-sub">Duncan &amp; Nolte</div><canvas class="stat-sparkline" id="spark1"></canvas></div>
+          <div class="stat-card tooltip" data-tip="Average across both hives"><div class="stat-label"><span class="material-symbols-outlined">scale</span> Avg Weight</div><div class="stat-value" data-count="73.6" data-suffix=" lbs">0</div><div class="stat-trend up"><span class="material-symbols-outlined">trending_up</span> +4.2 lbs this week</div><canvas class="stat-sparkline" id="spark2"></canvas></div>
+          <div class="stat-card tooltip" data-tip="Ambient hive temperature"><div class="stat-label"><span class="material-symbols-outlined">thermostat</span> Avg Temp</div><div class="stat-value" data-count="40" data-suffix="°F">0</div><div class="stat-trend down"><span class="material-symbols-outlined">trending_down</span> -2°F from last week</div><canvas class="stat-sparkline" id="spark3"></canvas></div>
+          <div class="stat-card"><div class="stat-label"><span class="material-symbols-outlined">event_note</span> Next Visit</div><div class="stat-value" style="font-size:18px;letter-spacing:-.3px">~Mar 10</div><div class="stat-sub">Last: Feb 11 by Asha Patterson</div></div>
+        </div>
+        <div class="health-section">
+          <div class="health-score-card">
+            <div class="health-ring-container"><svg class="health-ring" width="140" height="140" viewBox="0 0 140 140"><circle class="health-ring-bg" cx="70" cy="70" r="58"/><circle class="health-ring-fill" id="healthRing" cx="70" cy="70" r="58" stroke-dasharray="364.4" stroke-dashoffset="364.4"/></svg><div class="health-score-text"><div class="health-score-number" id="healthNumber" style="color:var(--green)">0</div><div class="health-score-label">Health Score</div></div></div>
+            <div class="health-status" id="healthStatus" style="color:var(--green)">Good Condition</div>
+            <div class="health-status-desc">Your hives are performing well for this time of year. Weight is trending upward as spring approaches.</div>
+          </div>
+          <div class="insights-card">
+            <div class="insights-header"><div class="insights-title"><span class="material-symbols-outlined">auto_awesome</span> Performance Insights</div><span style="font-size:11px;color:var(--text-tertiary);font-family:var(--mono)">Based on last 30 days</span></div>
+            <div class="insights-body">
+              <div class="insight-row"><div class="insight-icon positive"><span class="material-symbols-outlined">trending_up</span></div><div class="insight-content"><div class="insight-text">Duncan is gaining weight steadily — up 4.2 lbs in the past 7 days</div><div class="insight-detail">Consistent upward trend suggests the colony is healthy and bees are beginning early foraging activity as temperatures rise.</div></div></div>
+              <div class="insight-row"><div class="insight-icon warning"><span class="material-symbols-outlined">thermostat</span></div><div class="insight-content"><div class="insight-text">Nolte hive temperature dropped below 35°F on Feb 22</div><div class="insight-detail">A brief cold snap caused the internal cluster temperature to dip. The hive recovered within 12 hours, indicating the colony is managing thermoregulation but may benefit from supplemental feeding.</div></div></div>
+              <div class="insight-row"><div class="insight-icon info"><span class="material-symbols-outlined">wb_sunny</span></div><div class="insight-content"><div class="insight-text">Seasonal forecast: Early pollen sources expected in 2–3 weeks</div><div class="insight-detail">Based on the Seattle regional bloom calendar, early crocus and willow pollen should be available by mid-March. Watch for rapid weight gains.</div></div></div>
+              <div class="insight-row"><div class="insight-icon negative"><span class="material-symbols-outlined">priority_high</span></div><div class="insight-content"><div class="insight-text">Nolte is 38% lighter than Duncan — monitor food stores</div><div class="insight-detail">At 56 lbs vs 91 lbs, the Nolte hive may have a smaller colony or lower honey reserves. Your beekeeper will assess food stores on the next visit.</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="hive-compare-grid">
+          <div class="hive-detail-card" onclick="navigate('monitor',document.querySelectorAll('.sidebar-link')[1])"><div class="hive-detail-header"><div class="hive-detail-name"><div class="hive-status-dot online"></div> Duncan</div><div class="hive-detail-id">#30002243</div></div><div class="hive-detail-stats"><div class="hive-detail-stat"><div class="hive-detail-stat-val amber">91.3</div><div class="hive-detail-stat-lbl">lbs</div></div><div class="hive-detail-stat"><div class="hive-detail-stat-val green">41°</div><div class="hive-detail-stat-lbl">temp</div></div><div class="hive-detail-stat"><div class="hive-detail-stat-val blue">+4.2</div><div class="hive-detail-stat-lbl">7d change</div></div></div><div class="hive-detail-chart"><canvas id="hiveChart1"></canvas></div><div class="hive-detail-footer"><div class="hive-detail-footer-text"><span class="material-symbols-outlined">schedule</span> Updated 6h ago</div><div class="hive-detail-footer-link">View details <span class="material-symbols-outlined">arrow_forward</span></div></div></div>
+          <div class="hive-detail-card" onclick="navigate('monitor',document.querySelectorAll('.sidebar-link')[1])"><div class="hive-detail-header"><div class="hive-detail-name"><div class="hive-status-dot warning"></div> Nolte</div><div class="hive-detail-id">#30002428</div></div><div class="hive-detail-stats"><div class="hive-detail-stat"><div class="hive-detail-stat-val amber">56.0</div><div class="hive-detail-stat-lbl">lbs</div></div><div class="hive-detail-stat"><div class="hive-detail-stat-val green">39°</div><div class="hive-detail-stat-lbl">temp</div></div><div class="hive-detail-stat"><div class="hive-detail-stat-val" style="color:var(--red)">-1.8</div><div class="hive-detail-stat-lbl">7d change</div></div></div><div class="hive-detail-chart"><canvas id="hiveChart2"></canvas></div><div class="hive-detail-footer"><div class="hive-detail-footer-text"><span class="material-symbols-outlined">schedule</span> Updated 6h ago</div><div class="hive-detail-footer-link">View details <span class="material-symbols-outlined">arrow_forward</span></div></div></div>
+        </div>
+        <div class="overview-grid">
+          <div class="overview-section"><div class="overview-section-header"><div class="overview-section-title"><span class="material-symbols-outlined" style="font-size:16px;color:var(--accent)">assignment</span> Recent Inspections</div><button class="overview-section-action" onclick="navigate('inspections',document.querySelectorAll('.sidebar-link')[2])">View all <span class="material-symbols-outlined">arrow_forward</span></button></div><div class="overview-section-body"><div class="recent-item" onclick="navigate('inspections',document.querySelectorAll('.sidebar-link')[2])"><div class="recent-avatar">AP</div><div class="recent-content"><div class="recent-title">Asha Patterson — Scale installation</div><div class="recent-desc">Added a scale to the hive. Colonies didn't survive winter — investigating cause.</div></div><div class="recent-time">Feb 11</div></div><div class="recent-item" onclick="navigate('inspections',document.querySelectorAll('.sidebar-link')[2])"><div class="recent-avatar">AP</div><div class="recent-content"><div class="recent-title">Asha Patterson — Winter check</div><div class="recent-desc">Hive 1 alive with small cluster. Hive 2 lost to mites, replace in Spring.</div></div><div class="recent-time">Jan 13</div></div><div class="recent-item" onclick="navigate('inspections',document.querySelectorAll('.sidebar-link')[2])"><div class="recent-avatar">SO</div><div class="recent-content"><div class="recent-title">Sean O'Hara — Winterization</div><div class="recent-desc">Both hives winterized. Strong populations with good honey stores.</div></div><div class="recent-time">Nov 15</div></div></div></div>
+          <div class="overview-section"><div class="overview-section-header"><div class="overview-section-title"><span class="material-symbols-outlined" style="font-size:16px;color:var(--green)">eco</span> Season &amp; Environment</div></div><div class="overview-section-body"><div class="season-strip" style="border-bottom:1px solid var(--border-light)"><span class="material-symbols-outlined" style="font-size:18px;color:var(--blue)">ac_unit</span><div style="flex:1"><div style="font-size:13px;font-weight:500">Late Winter</div><div style="font-size:11px;color:var(--text-tertiary)">Pre-spring transition period</div></div><span style="font-size:12px;font-family:var(--mono);color:var(--text-tertiary)">Feb 27</span></div><div class="season-strip" style="border-bottom:1px solid var(--border-light)"><span class="material-symbols-outlined" style="font-size:18px;color:var(--accent)">local_florist</span><div style="flex:1"><div style="font-size:13px;font-weight:500">First Bloom Expected</div><div style="font-size:11px;color:var(--text-tertiary)">Crocus, willow — 2–3 weeks out</div></div><span style="font-size:12px;font-family:var(--mono);color:var(--text-tertiary)">~Mar 15</span></div><div class="season-strip" style="border-bottom:1px solid var(--border-light)"><span class="material-symbols-outlined" style="font-size:18px;color:var(--green)">water_drop</span><div style="flex:1"><div style="font-size:13px;font-weight:500">Seattle Weather</div><div style="font-size:11px;color:var(--text-tertiary)">48°F, partly cloudy — bees may fly today</div></div><span style="font-size:12px;font-family:var(--mono);color:var(--text-tertiary)">Now</span></div><div class="season-strip"><span class="material-symbols-outlined" style="font-size:18px;color:var(--yellow)">calendar_month</span><div style="flex:1"><div style="font-size:13px;font-weight:500">Next Inspection Window</div><div style="font-size:11px;color:var(--text-tertiary)">Scheduled for early March</div></div><span style="font-size:12px;font-family:var(--mono);color:var(--text-tertiary)">~Mar 10</span></div></div></div>
+        </div>
+      </div><!-- /page-overview -->
+
+      <!-- ======== HIVE MONITOR ======== -->
+      <div class="page" id="page-monitor">
+        <div class="monitor-tabs"><button class="monitor-tab active" onclick="switchMonitorTab(0,this)">Duncan</button><button class="monitor-tab" onclick="switchMonitorTab(1,this)">Nolte</button></div>
+        <div class="monitor-stats">
+          <div class="monitor-stat"><div class="monitor-stat-label">Weight</div><div class="monitor-stat-value amber" id="mWeight">91.29 lbs</div></div>
+          <div class="monitor-stat"><div class="monitor-stat-label">Temperature</div><div class="monitor-stat-value green" id="mTemp">41°F</div></div>
+          <div class="monitor-stat"><div class="monitor-stat-label">Scale ID</div><div class="monitor-stat-value blue" style="font-size:16px" id="mId">#30002243</div></div>
+          <div class="monitor-stat"><div class="monitor-stat-label">Last Reading</div><div class="monitor-stat-value" style="font-size:14px;color:var(--text-secondary)" id="mLast">Feb 24, 2026 6:00 PM</div></div>
+        </div>
+        <!-- Hive Health Panels -->
+        <div class="hive-health-grid">
+          <div class="hive-health-panel">
+            <div class="hhp-header"><div class="hhp-title"><div style="width:8px;height:8px;border-radius:50%;background:var(--green)"></div> Duncan — Health Analysis</div><span class="hhp-badge good">Good</span></div>
+            <div class="hhp-ring-row">
+              <div class="hhp-ring"><svg width="90" height="90" viewBox="0 0 90 90"><circle class="rbg" cx="45" cy="45" r="37"/><circle class="rfill" id="dRing" cx="45" cy="45" r="37" stroke-dasharray="232.5" stroke-dashoffset="232.5" stroke="#2D7A3A"/></svg><div class="rtext"><div class="rnum" id="dScore" style="color:#2D7A3A">0</div><div class="rlbl">Score</div></div></div>
+              <div class="hhp-metrics">
+                <div class="hhp-mrow"><div class="hhp-mlbl"><span class="material-symbols-outlined">trending_up</span> Weight Trend</div><div class="hhp-mval g">+4.2 lbs / 7d</div></div>
+                <div class="hhp-mrow"><div class="hhp-mlbl"><span class="material-symbols-outlined">thermostat</span> Temp Stability</div><div class="hhp-mval g">Stable (38–46°F)</div></div>
+                <div class="hhp-mrow"><div class="hhp-mlbl"><span class="material-symbols-outlined">swap_vert</span> Daily Variation</div><div class="hhp-mval g">±0.3 lbs avg</div></div>
+                <div class="hhp-mrow"><div class="hhp-mlbl"><span class="material-symbols-outlined">inventory_2</span> Food Stores</div><div class="hhp-mval g">Adequate (91 lbs)</div></div>
+                <div class="hhp-mrow"><div class="hhp-mlbl"><span class="material-symbols-outlined">battery_full</span> Scale Battery</div><div class="hhp-mval g">100%</div></div>
+              </div>
+            </div>
+            <div class="hhp-insights">
+              <div class="hhp-ins"><div class="hhp-ins-icon pos"><span class="material-symbols-outlined">check</span></div><div class="hhp-ins-text"><strong>Colony is active.</strong> Consistent daily weight fluctuations indicate bees are foraging and the colony is metabolically active.</div></div>
+              <div class="hhp-ins"><div class="hhp-ins-icon pos"><span class="material-symbols-outlined">check</span></div><div class="hhp-ins-text"><strong>Temperature is well-regulated.</strong> Cluster is maintaining 38–46°F even during cold snaps, showing strong thermoregulation.</div></div>
+              <div class="hhp-ins"><div class="hhp-ins-icon info"><span class="material-symbols-outlined">info</span></div><div class="hhp-ins-text"><strong>Approaching spring buildup.</strong> Steady weight gain suggests early nectar sources are being accessed. Expect acceleration above 50°F.</div></div>
+            </div>
+          </div>
+          <div class="hive-health-panel">
+            <div class="hhp-header"><div class="hhp-title"><div style="width:8px;height:8px;border-radius:50%;background:var(--yellow)"></div> Nolte — Health Analysis</div><span class="hhp-badge caution">Caution</span></div>
+            <div class="hhp-ring-row">
+              <div class="hhp-ring"><svg width="90" height="90" viewBox="0 0 90 90"><circle class="rbg" cx="45" cy="45" r="37"/><circle class="rfill" id="nRing" cx="45" cy="45" r="37" stroke-dasharray="232.5" stroke-dashoffset="232.5" stroke="#B8860B"/></svg><div class="rtext"><div class="rnum" id="nScore" style="color:#B8860B">0</div><div class="rlbl">Score</div></div></div>
+              <div class="hhp-metrics">
+                <div class="hhp-mrow"><div class="hhp-mlbl"><span class="material-symbols-outlined">trending_down</span> Weight Trend</div><div class="hhp-mval y">-1.8 lbs / 7d</div></div>
+                <div class="hhp-mrow"><div class="hhp-mlbl"><span class="material-symbols-outlined">thermostat</span> Temp Stability</div><div class="hhp-mval y">Volatile (33–42°F)</div></div>
+                <div class="hhp-mrow"><div class="hhp-mlbl"><span class="material-symbols-outlined">swap_vert</span> Daily Variation</div><div class="hhp-mval y">±0.7 lbs avg</div></div>
+                <div class="hhp-mrow"><div class="hhp-mlbl"><span class="material-symbols-outlined">inventory_2</span> Food Stores</div><div class="hhp-mval r">Low (56 lbs)</div></div>
+                <div class="hhp-mrow"><div class="hhp-mlbl"><span class="material-symbols-outlined">battery_full</span> Scale Battery</div><div class="hhp-mval g">100%</div></div>
+              </div>
+            </div>
+            <div class="hhp-insights">
+              <div class="hhp-ins"><div class="hhp-ins-icon warn"><span class="material-symbols-outlined">warning</span></div><div class="hhp-ins-text"><strong>Weight declining.</strong> A loss of 1.8 lbs over 7 days indicates the colony is consuming stores faster than replenishing. Supplemental feeding may be needed.</div></div>
+              <div class="hhp-ins"><div class="hhp-ins-icon warn"><span class="material-symbols-outlined">device_thermostat</span></div><div class="hhp-ins-text"><strong>Temperature instability detected.</strong> Internal temp dropped to 33°F on Feb 22 — below the safe cluster threshold of 35°F. May indicate a smaller cluster.</div></div>
+              <div class="hhp-ins"><div class="hhp-ins-icon neg"><span class="material-symbols-outlined">priority_high</span></div><div class="hhp-ins-text"><strong>Food stores are low.</strong> At 56 lbs, approximately 20–25 lbs of honey reserves. Marginal for late winter. Beekeeper will likely add fondant on next visit.</div></div>
+              <div class="hhp-ins"><div class="hhp-ins-icon info"><span class="material-symbols-outlined">event</span></div><div class="hhp-ins-text"><strong>Next inspection critical.</strong> March visit will determine if this colony needs emergency feeding or if spring pollen arrives in time.</div></div>
+            </div>
+          </div>
+        </div>
+        <!-- Charts -->
+        <div class="chart-section">
+          <div class="chart-header"><div class="chart-title">Weight &amp; Temperature</div><div class="chart-range"><button class="chart-range-btn active" onclick="setChartRange(this)">7D</button><button class="chart-range-btn" onclick="setChartRange(this)">30D</button><button class="chart-range-btn" onclick="setChartRange(this)">90D</button><button class="chart-range-btn" onclick="setChartRange(this)">1Y</button></div></div>
+          <div class="chart-body"><canvas id="mainChart"></canvas></div>
+          <div class="chart-footer"><span class="material-symbols-outlined">sync</span> Last synced: Feb 27, 2026 at 10:00 AM PST</div>
+        </div>
+        <div class="chart-section">
+          <div class="chart-header"><div class="chart-title">Weight Variation</div></div>
+          <div class="chart-body small"><canvas id="varChart"></canvas></div>
+        </div>
+      </div><!-- /page-monitor -->
+
+      <!-- ======== INSPECTIONS ======== -->
+      <div class="page" id="page-inspections">
+        <div class="feed-filters">
+          <button class="feed-filter active" onclick="setFeedFilter(this)"><span class="material-symbols-outlined">list</span> All</button>
+          <button class="feed-filter" onclick="setFeedFilter(this)"><span class="material-symbols-outlined">check_circle</span> Healthy</button>
+          <button class="feed-filter" onclick="setFeedFilter(this)"><span class="material-symbols-outlined">warning</span> Attention</button>
+          <button class="feed-filter" onclick="setFeedFilter(this)"><span class="material-symbols-outlined">photo_camera</span> With Photos</button>
+        </div>
+        <div class="feed">
+          <div class="feed-card">
+            <div class="feed-card-header"><div class="feed-user"><div class="feed-avatar"><div class="feed-avatar-fallback">AP</div></div><div><div class="feed-user-name">Asha Patterson</div><div class="feed-user-role">Beekeeper</div></div></div><div class="feed-date">Feb 11, 2026</div></div>
+            <div class="feed-badges"><span class="feed-badge healthy"><span class="material-symbols-outlined">check_circle</span> Hive 1 Healthy</span><span class="feed-badge critical"><span class="material-symbols-outlined">cancel</span> Hive 2 Lost</span></div>
+            <div class="feed-gallery g2"><div class="fg-img" onclick="openLightbox('Hive inspection — Feb 11, 2026')"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Crect width='600' height='400' fill='%23E8E2D8'/%3E%3Crect x='200' y='120' width='200' height='160' rx='12' fill='%23D4C9B8'/%3E%3C/svg%3E" alt=""></div><div class="fg-img" onclick="openLightbox('Scale installation — Feb 11, 2026')"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Crect width='600' height='400' fill='%23E4E8E2'/%3E%3Crect x='200' y='120' width='200' height='160' rx='12' fill='%23C8D4C4'/%3E%3C/svg%3E" alt=""></div></div>
+            <div class="feed-body"><div class="feed-text"><span class="label">Update</span> Today I added a scale to the hive set up on the right so that we can keep track of the hive/colonies weight throughout the seasons. Unfortunately the colonies didn't make it through the winter this year. Next visit I'll do a deeper look into what could have been the cause of death.</div></div>
+          </div>
+          <div class="feed-card">
+            <div class="feed-card-header"><div class="feed-user"><div class="feed-avatar"><div class="feed-avatar-fallback">AP</div></div><div><div class="feed-user-name">Asha Patterson</div><div class="feed-user-role">Beekeeper</div></div></div><div class="feed-date">Jan 13, 2026</div></div>
+            <div class="feed-badges"><span class="feed-badge healthy"><span class="material-symbols-outlined">check_circle</span> Hive 1 Healthy</span><span class="feed-badge attention"><span class="material-symbols-outlined">warning</span> Hive 2 Attention</span></div>
+            <div class="feed-body"><div class="feed-text"><span class="label">Update</span> Hive 1 is alive! The cluster is small and we will be giving it extra feed on our next visit. Hive 2 has unfortunately passed due to mites, and will be replaced in the Spring. We tested a new mite treatment this year, but these hives were in the control group. The good news is the new mite treatment seemed to work well and your hives will get the new treatment this year!</div></div>
+          </div>
+          <div class="feed-card">
+            <div class="feed-card-header"><div class="feed-user"><div class="feed-avatar"><div class="feed-avatar-fallback">SO</div></div><div><div class="feed-user-name">Sean O'Hara</div><div class="feed-user-role">Lead Beekeeper</div></div></div><div class="feed-date">Nov 15, 2025</div></div>
+            <div class="feed-badges"><span class="feed-badge healthy"><span class="material-symbols-outlined">check_circle</span> Hive 1 Healthy</span><span class="feed-badge healthy"><span class="material-symbols-outlined">check_circle</span> Hive 2 Healthy</span></div>
+            <div class="feed-image" onclick="openLightbox('Winterized hives — Nov 15, 2025')"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='450'%3E%3Crect width='800' height='450' fill='%23E8E2D8'/%3E%3Crect x='300' y='140' width='200' height='170' rx='12' fill='%23D4C9B8'/%3E%3C/svg%3E" alt=""></div>
+            <div class="feed-body"><div class="feed-text"><span class="label">Winter Prep</span> Both hives have been winterized! I wrapped them with insulation and added mouse guards. The colonies look strong heading into winter — good population in both hives with plenty of honey stores.</div></div>
+          </div>
+          <div class="feed-card">
+            <div class="feed-card-header"><div class="feed-user"><div class="feed-avatar"><div class="feed-avatar-fallback">PN</div></div><div><div class="feed-user-name">Peter Nolte</div><div class="feed-user-role">Owner &amp; Beekeeper</div></div></div><div class="feed-date">Sep 20, 2025</div></div>
+            <div class="feed-badges"><span class="feed-badge healthy"><span class="material-symbols-outlined">check_circle</span> Hive 1 Healthy</span><span class="feed-badge healthy"><span class="material-symbols-outlined">check_circle</span> Hive 2 Healthy</span></div>
+            <div class="feed-gallery g3"><div class="fg-img" onclick="openLightbox('Honey harvest — Sep 20, 2025')"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Crect width='600' height='400' fill='%23F5EBD9'/%3E%3Crect x='200' y='120' width='200' height='160' rx='12' fill='%23E8D8B8'/%3E%3C/svg%3E" alt=""></div><div class="fg-img" onclick="openLightbox('Colony — Sep 20, 2025')"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='200'%3E%3Crect width='600' height='200' fill='%23E4E8E2'/%3E%3Crect x='220' y='60' width='160' height='80' rx='8' fill='%23C8D4C4'/%3E%3C/svg%3E" alt=""></div><div class="fg-img" onclick="openLightbox('Surroundings — Sep 20, 2025')"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='200'%3E%3Crect width='600' height='200' fill='%23E8E2D8'/%3E%3Crect x='220' y='60' width='160' height='80' rx='8' fill='%23D4C9B8'/%3E%3C/svg%3E" alt=""></div></div>
+            <div class="feed-body"><div class="feed-text"><span class="label">Harvest</span> We pulled 28 lbs of gorgeous golden honey from your hives today! Both colonies are thriving. The honey has beautiful floral notes — likely from the lavender and blackberry nearby.</div></div>
+          </div>
+          <div class="feed-card">
+            <div class="feed-card-header"><div class="feed-user"><div class="feed-avatar"><div class="feed-avatar-fallback">SO</div></div><div><div class="feed-user-name">Sean O'Hara</div><div class="feed-user-role">Lead Beekeeper</div></div></div><div class="feed-date">Jul 5, 2025</div></div>
+            <div class="feed-badges"><span class="feed-badge healthy"><span class="material-symbols-outlined">check_circle</span> Hive 1 Healthy</span><span class="feed-badge healthy"><span class="material-symbols-outlined">check_circle</span> Hive 2 Healthy</span></div>
+            <div class="feed-body"><div class="feed-text"><span class="label">Update</span> Both colonies were flying and bringing in pollen when I arrived! The hive on the right has a larger population and seems strong. The left colony has a small cluster. I fed them both syrup to give them a bit of support. Honey supers are looking great — should be a fantastic harvest in September!</div></div>
+          </div>
+        </div>
+      </div><!-- /page-inspections -->
+
+      <!-- ======== RESOURCES ======== -->
+      <div class="page" id="page-resources">
+        <div class="resource-grid">
+          <div class="resource-card"><div class="rc-icon amber"><span class="material-symbols-outlined">newspaper</span></div><div class="rc-title">Newsletters &amp; Blog</div><div class="rc-desc">Seasonal updates, tips, and stories from the apiary.</div></div>
+          <div class="resource-card"><div class="rc-icon green"><span class="material-symbols-outlined">calendar_month</span></div><div class="rc-title">Schedule an Event</div><div class="rc-desc">Honey tastings, hive tours, and educational workshops.</div></div>
+        </div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:12px">Your Beekeepers</div>
+        <div class="team-grid">
+          <div class="team-card"><div class="team-avatar"><div class="team-avatar-fallback">PN</div></div><div class="team-name">Peter Nolte</div><div class="team-role">Owner &amp; Beekeeper</div></div>
+          <div class="team-card"><div class="team-avatar"><div class="team-avatar-fallback">SO</div></div><div class="team-name">Sean O'Hara</div><div class="team-role">Lead Beekeeper</div></div>
+          <div class="team-card"><div class="team-avatar"><div class="team-avatar-fallback">AP</div></div><div class="team-name">Asha Patterson</div><div class="team-role">Beekeeper</div></div>
+        </div>
+        <div class="rlist" style="margin-top:20px">
+          <div class="rlist-header">Documents &amp; Guides</div>
+          <div class="rlist-item"><div class="rlist-icon"><span class="material-symbols-outlined">description</span></div><div class="rlist-text"><div class="rlist-title">Hive Host Welcome Guide</div><div class="rlist-meta">PDF · Updated Jan 2026</div></div><a class="rlist-action" href="#">Download</a></div>
+          <div class="rlist-item"><div class="rlist-icon"><span class="material-symbols-outlined">eco</span></div><div class="rlist-text"><div class="rlist-title">Pollinator-Friendly Planting Guide</div><div class="rlist-meta">PDF · Best plants for your yard</div></div><a class="rlist-action" href="#">Download</a></div>
+          <div class="rlist-item"><div class="rlist-icon"><span class="material-symbols-outlined">event_note</span></div><div class="rlist-text"><div class="rlist-title">2026 Seasonal Calendar</div><div class="rlist-meta">PDF · Visit schedule &amp; milestones</div></div><a class="rlist-action" href="#">Download</a></div>
+        </div>
+        <div class="faq-section">
+          <div class="faq-header">Frequently Asked Questions</div>
+          <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">Is it safe to have beehives in my yard? <span class="material-symbols-outlined">expand_more</span></div><div class="faq-a"><div class="faq-a-inner">Yes! Honeybees are gentle and non-aggressive. They're focused on foraging and rarely sting unless directly threatened.</div></div></div>
+          <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">How often will someone inspect the hives? <span class="material-symbols-outlined">expand_more</span></div><div class="faq-a"><div class="faq-a-inner">During the active season, we visit approximately every 2–3 weeks. In winter, visits are less frequent — typically once a month.</div></div></div>
+          <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">What does the scale data mean? <span class="material-symbols-outlined">expand_more</span></div><div class="faq-a"><div class="faq-a-inner">The scale tracks weight and temperature 24/7. Weight going up means bees are bringing in nectar. Temperature helps monitor cluster health in winter.</div></div></div>
+          <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">What if I see a swarm? <span class="material-symbols-outlined">expand_more</span></div><div class="faq-a"><div class="faq-a-inner">Don't panic! Call or text Peter at 206.519.8505. Keep your distance — they're usually very docile during a swarm.</div></div></div>
+        </div>
+      </div><!-- /page-resources -->
+
+    </div><!-- /main-content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" onclick="closeLightbox()"><span class="material-symbols-outlined">close</span></button>
+  <img id="lbImg" src="" alt="">
+  <div class="lb-caption" id="lbCaption"></div>
+</div>
+
+<!-- ERROR STATES -->
+<div class="error-state" id="page404"><div><div class="es-icon"><span class="material-symbols-outlined">search_off</span></div><h1>Dashboard not found</h1><p>This hive host page doesn't exist or may have been moved.</p><button class="es-btn" onclick="show404(false)">Back</button></div></div>
+<div class="error-state" id="pageDisabled"><div><div class="es-icon"><span class="material-symbols-outlined">block</span></div><h1>Dashboard inactive</h1><p>This dashboard is currently inactive. Contact Rainy Day Bees.</p><button class="es-btn" onclick="showDisabled(false)">Back</button></div></div>
+
+<!-- DEMO NAV -->
+<div class="demo-nav"><div class="demo-menu" id="demoMenu"><button onclick="showAuthGate()">Auth Gate</button><button onclick="dismissAuth()">Dashboard</button><button onclick="show404(true)">404 Page</button><button onclick="showDisabled(true)">Disabled Page</button></div><button class="demo-toggle" onclick="document.getElementById('demoMenu').classList.toggle('open')"><span class="material-symbols-outlined">science</span></button></div>
+
+<script>
+// AUTH
+function authSubmit(){if(document.getElementById('authPw').value.length>=1)dismissAuth();else document.getElementById('authErr').classList.add('show')}
+function dismissAuth(){document.getElementById('authOverlay').classList.add('hidden');document.getElementById('demoMenu').classList.remove('open');runEntryAnimations()}
+function showAuthGate(){document.getElementById('authOverlay').classList.remove('hidden');document.getElementById('authPw').value='';document.getElementById('demoMenu').classList.remove('open')}
+
+// NAV
+const pageIcons={overview:'dashboard',monitor:'monitoring',inspections:'assignment',resources:'folder_open'};
+const pageTitles={overview:'Overview',monitor:'Hive Monitor',inspections:'Inspections',resources:'Resources'};
+function navigate(p,btn){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.sidebar-link').forEach(l=>l.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  document.getElementById('pageTitle').innerHTML='<span class="material-symbols-outlined" style="font-size:20px;color:var(--text-tertiary)">'+pageIcons[p]+'</span> '+pageTitles[p];
+  document.getElementById('mainContent').scrollTop=0;
+  if(p==='monitor')setTimeout(()=>{buildMainCharts(0);animateHiveHealthRings()},50);
+  if(p==='overview')setTimeout(buildOverviewCharts,50);
+}
+
+// ANIMATED COUNTERS
+function animateCount(el,target,suffix='',dur=1200){const s=performance.now();const isI=Number.isInteger(target);(function u(now){const p=Math.min((now-s)/dur,1);const e=1-Math.pow(1-p,3);const c=target*e;el.textContent=(isI?Math.round(c):c.toFixed(1))+suffix;if(p<1)requestAnimationFrame(u)})(s)}
+
+// HEALTH RING
+function animateHealthRing(score){const r=document.getElementById('healthRing'),n=document.getElementById('healthNumber');const c=2*Math.PI*58,o=c-(score/100)*c;const col=score>=70?'#2D7A3A':score>=40?'#B8860B':'#C13535';r.style.stroke=col;n.style.color=col;setTimeout(()=>{r.style.strokeDashoffset=o},100);animateCount(n,score,'',1500)}
+
+// HIVE HEALTH RINGS
+function animateHiveHealthRings(){const c=2*Math.PI*37;
+  const dr=document.getElementById('dRing'),ds=document.getElementById('dScore');
+  if(dr)setTimeout(()=>{dr.style.strokeDashoffset=c-(82/100)*c},150);
+  if(ds)animateCount(ds,82,'',1200);
+  const nr=document.getElementById('nRing'),ns=document.getElementById('nScore');
+  if(nr)setTimeout(()=>{nr.style.strokeDashoffset=c-(48/100)*c},150);
+  if(ns)animateCount(ns,48,'',1200);
+}
+
+// SPARKLINES
+function buildSparkline(id,data,color){const el=document.getElementById(id);if(!el)return;new Chart(el,{type:'line',data:{labels:data.map((_,i)=>i),datasets:[{data,borderColor:color,backgroundColor:color+'22',fill:true,tension:.4,borderWidth:1.5,pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false}},animation:{duration:800}}})}
+
+// OVERVIEW MINI CHARTS
+function buildOverviewCharts(){const e1=document.getElementById('hiveChart1'),e2=document.getElementById('hiveChart2');if(!e1||!e2)return;
+  [e1,e2].forEach(e=>{if(e._c)e._c.destroy()});
+  function md(b){const d=[];for(let i=0;i<14;i++)d.push(+(b+Math.sin(i*.4)*3+Math.random()*2).toFixed(1));return d}
+  function mc(el,d,col){el._c=new Chart(el,{type:'line',data:{labels:d.map((_,i)=>i),datasets:[{data:d,borderColor:col,backgroundColor:col+'14',fill:true,tension:.4,borderWidth:1.5,pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false}},animation:{duration:600}}})}
+  mc(e1,md(88),'#C17A15');mc(e2,md(52),'#B8860B');
+}
+
+// ENTRY ANIMATIONS
+function runEntryAnimations(){
+  document.querySelectorAll('.stat-value[data-count]').forEach(el=>{animateCount(el,parseFloat(el.dataset.count),el.dataset.suffix||'')});
+  animateHealthRing(74);
+  buildSparkline('spark1',[1.8,1.9,2,2,2,2,2,2,2,2],'#2D7A3A');
+  buildSparkline('spark2',[68,69,70,71,70.5,72,71.8,73,73.2,73.6],'#C17A15');
+  buildSparkline('spark3',[44,43,42,41,42,40,39,40,41,40],'#2563EB');
+  setTimeout(buildOverviewCharts,200);
+}
+
+// MONITOR
+const hives=[{w:'91.29 lbs',t:'41°F',id:'#30002243',last:'Feb 24, 2026 6:00 PM'},{w:'56.02 lbs',t:'39°F',id:'#30002428',last:'Feb 24, 2026 6:00 PM'}];
+function switchMonitorTab(i,btn){document.querySelectorAll('.monitor-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');document.getElementById('mWeight').textContent=hives[i].w;document.getElementById('mTemp').textContent=hives[i].t;document.getElementById('mId').textContent=hives[i].id;document.getElementById('mLast').textContent=hives[i].last;buildMainCharts(i)}
+function setChartRange(btn){document.querySelectorAll('.chart-range-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+
+let mc_=null,vc_=null;
+function buildMainCharts(hi){const e1=document.getElementById('mainChart'),e2=document.getElementById('varChart');if(!e1||!e2)return;if(mc_)mc_.destroy();if(vc_)vc_.destroy();
+  const bw=hi===0?88:52,bt=hi===0?38:36,labels=[],weights=[],temps=[],vars=[];
+  for(let i=0;i<28;i++){const d=new Date(2026,1,20+Math.floor(i/4),(i%4)*6);labels.push(d.toLocaleDateString('en-US',{month:'short',day:'numeric'}));weights.push(+(bw+Math.sin(i*.3)*3+Math.random()*2+i*.08).toFixed(1));temps.push(+(bt+Math.sin(i*.5)*6+Math.random()*3).toFixed(1));vars.push(+((Math.random()-.45)*1).toFixed(2))}
+  mc_=new Chart(e1,{type:'line',data:{labels,datasets:[{label:'Weight (lbs)',data:weights,borderColor:'#C17A15',backgroundColor:'rgba(193,122,21,.08)',fill:true,tension:.4,borderWidth:2,pointRadius:0,pointHoverRadius:4,yAxisID:'y'},{label:'Temp (°F)',data:temps,borderColor:'#2D7A3A',backgroundColor:'transparent',fill:false,tension:.4,borderWidth:1.5,pointRadius:0,pointHoverRadius:3,yAxisID:'y1'}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',font:{size:11,family:'Outfit'},padding:16,color:'#64635E'}},tooltip:{backgroundColor:'#111110',titleFont:{size:11,family:'Outfit'},bodyFont:{size:12,family:'JetBrains Mono'},padding:10,cornerRadius:6}},scales:{x:{ticks:{maxTicksLimit:7,font:{size:10,family:'Outfit'},color:'#9C9B97'},grid:{display:false}},y:{position:'left',ticks:{font:{size:10,family:'JetBrains Mono'},color:'#9C9B97'},grid:{color:'rgba(0,0,0,.04)'},title:{display:true,text:'lbs',font:{size:10},color:'#C17A15'}},y1:{position:'right',ticks:{font:{size:10,family:'JetBrains Mono'},color:'#9C9B97'},grid:{display:false},title:{display:true,text:'°F',font:{size:10},color:'#2D7A3A'}}}}});
+  vc_=new Chart(e2,{type:'bar',data:{labels,datasets:[{label:'Variation',data:vars,backgroundColor:vars.map(v=>v>=0?'rgba(45,122,58,.5)':'rgba(193,53,53,.4)'),borderRadius:2,barPercentage:.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#111110',bodyFont:{size:11,family:'JetBrains Mono'},cornerRadius:6,padding:8}},scales:{x:{display:false},y:{ticks:{font:{size:9,family:'JetBrains Mono'},color:'#9C9B97'},grid:{color:'rgba(0,0,0,.04)'}}}}});
+}
+
+// FEED
+function setFeedFilter(btn){document.querySelectorAll('.feed-filter').forEach(f=>f.classList.remove('active'));btn.classList.add('active')}
+
+// LIGHTBOX
+function openLightbox(cap){document.getElementById('lbCaption').textContent=cap;document.getElementById('lbImg').src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='600'%3E%3Crect width='900' height='600' fill='%23E8E2D8'/%3E%3Crect x='320' y='200' width='260' height='200' rx='16' fill='%23D4C9B8'/%3E%3C/svg%3E";document.getElementById('lightbox').classList.add('open');document.body.style.overflow='hidden'}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('open');document.body.style.overflow=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLightbox()});
+
+// ERROR STATES
+function show404(v){document.getElementById('page404').classList.toggle('visible',v);document.getElementById('demoMenu').classList.remove('open')}
+function showDisabled(v){document.getElementById('pageDisabled').classList.toggle('visible',v);document.getElementById('demoMenu').classList.remove('open')}
+</script>
+</body>
+</html>
